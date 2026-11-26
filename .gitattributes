@@ -1,0 +1,2 @@
+# Track oversized FBX model (>100MB GitHub limit) in Git LFS; keep docs/ in standard Git for GitHub Pages
+Assets/ExternalModels/Street/jacaranda_tree/jacaranda_tree_1k.fbx filter=lfs diff=lfs merge=lfs -text

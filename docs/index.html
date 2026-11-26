@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boomerang Ice Cream 3D  •  Chill X Autonomous POS</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%; height: 100%; overflow: hidden;
+        background: radial-gradient(circle at 50% 30%, #151e30 0%, #090d16 70%, #05070c 100%);
+        color: #f6f4ef;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      #unity-container {
+        position: relative; width: 100vw; height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #unity-fullscreen-container {
+        position: relative; width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #unity-canvas {
+        width: 100%; height: 100%;
+        background: #090d16; display: block; outline: none;
+      }
+      #unity-loading-container {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(circle at 50% 42%, rgba(20, 30, 48, 0.96), rgba(8, 12, 20, 0.99));
+        z-index: 10; gap: 18px;
+      }
+      .brand-kicker {
+        font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase;
+        color: #28ddfb; font-weight: 700;
+      }
+      .brand-title {
+        font-size: 28px; font-weight: 700; letter-spacing: 0.04em; color: #f6f4ef;
+      }
+      .brand-sub {
+        font-size: 13px; color: rgba(246, 244, 239, 0.65); margin-top: -10px;
+      }
+      #unity-progress-bar-empty {
+        width: min(360px, 78vw); height: 6px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12); overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      #unity-progress-bar-full {
+        width: 0%; height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #28ddfb, #f5c757);
+        transition: width 0.15s ease-out;
+      }
+      #unity-fullscreen-button {
+        position: fixed; top: 16px; left: 18px; z-index: 5;
+        padding: 7px 14px; border-radius: 999px; cursor: pointer;
+        background: rgba(15, 20, 30, 0.72); color: #f6f4ef;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-size: 12px; font-weight: 600; backdrop-filter: blur(8px);
+        transition: background 0.15s, border-color 0.15s;
+      }
+      #unity-fullscreen-button:hover {
+        background: rgba(24, 34, 52, 0.9); border-color: #28ddfb;
+      }
+      #unity-warning {
+        position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+        z-index: 20; font-size: 13px; border-radius: 8px; overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+        <div id="unity-loading-container">
+          <div class="brand-kicker">Boomerang Avenue • Coimbatore</div>
+          <div class="brand-title">BOOMERANG ICE CREAM</div>
+          <div class="brand-sub">Loading Chill X Autonomous 3D Experience…</div>
+          <div id="unity-progress-bar-empty">
+            <div id="unity-progress-bar-full"></div>
+          </div>
+        </div>
+      </div>
+      <div id="unity-warning"></div>
+      <button id="unity-fullscreen-button" title="Toggle Fullscreen">⛶ Fullscreen</button>
+    </div>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+
+      function unityShowBanner(msg, type) {
+        const warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        const div = document.createElement("div");
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type === "error") div.style = "background:#c0392b;color:#fff;padding:10px 16px;";
+        else {
+          if (type === "warning") div.style = "background:#d68910;color:#fff;padding:8px 14px;";
+          setTimeout(function() {
+            if (div.parentNode === warningBanner) warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      // Guard Chromium Promise-based requestPointerLock against non-gesture/embedded WrongDocumentError popups
+      (function () {
+        const origLock = Element.prototype.requestPointerLock;
+        if (typeof origLock === "function") {
+          Element.prototype.requestPointerLock = function () {
+            try {
+              const res = origLock.apply(this, arguments);
+              if (res && typeof res.catch === "function") {
+                return res.catch(function () {});
+              }
+              return res;
+            } catch (e) {
+              return undefined;
+            }
+          };
+        }
+      })();
+
+      const buildUrl = "Build";
+      const loaderUrl = buildUrl + "/docs.loader.js";
+      const config = {
+        arguments: [],
+        dataUrl: buildUrl + "/docs.data.unityweb",
+        frameworkUrl: buildUrl + "/docs.framework.js.unityweb",
+        codeUrl: buildUrl + "/docs.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        fullscreenElementID: "unity-fullscreen-container",
+        companyName: "Boomerang",
+        productName: "Boomerang Ice Cream 3D",
+        productVersion: "1.0.0",
+        showBanner: unityShowBanner
+      };
+
+      const script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        const loadingContainer = document.querySelector("#unity-loading-container");
+        const progressBarFull = document.querySelector("#unity-progress-bar-full");
+
+        createUnityInstance(canvas, config, (progress) => {
+          if (progress < 1) {
+            loadingContainer.style.display = "flex";
+            progressBarFull.style.width = (100 * progress).toFixed(1) + "%";
+          } else {
+            loadingContainer.style.display = "none";
+          }
+        }).then((unityInstance) => {
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          unityShowBanner(String(message), "error");
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
